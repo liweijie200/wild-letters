@@ -1,0 +1,147 @@
+name: Extract website images once
+on:
+  push:
+    branches: [prepare-wild-images]
+permissions:
+  contents: write
+jobs:
+  split:
+    if: github.repository == 'liweijie200/wild-letters'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Extract assets from the verified original page
+        shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 5173f29e3bebde47e54b1ae3c1a84bd57b524307
+          python3 -m venv "$RUNNER_TEMP/photos"
+          source "$RUNNER_TEMP/photos/bin/activate"
+          python -m pip install --only-binary=:all: --disable-pip-version-check Pillow==13.0.0
+          python - <<'PY'
+          """Convert the original single-file edition to cacheable static files."""
+          import base64
+          import hashlib
+          import io
+          import json
+          import re
+          from pathlib import Path
+
+          from PIL import Image, ImageOps
+
+          root = Path('index.html')
+          html = root.read_text(encoding='utf-8')
+          assert hashlib.sha256(html.encode()).hexdigest() == '3da06e3b49bf380aaeb528f2920133af9ffe2ceb90ae40711239a17cc7bf53c7', 'Unexpected source version'
+          images = Path('images')
+          fonts = Path('fonts')
+          images.mkdir(exist_ok=True)
+          fonts.mkdir(exist_ok=True)
+
+          def replace_data(text, prefix, path):
+              encoded = re.search(re.escape('data:' + prefix + ';base64,') + r'([A-Za-z0-9+/=]+)', text)
+              path.write_bytes(base64.b64decode(encoded[1], validate=True))
+              return text.replace(encoded[0], path.as_posix())
+
+          def write(name, text):
+              assert 'base64,' not in text and 'window.embedded' not in text
+              Path(name).write_bytes((text.rstrip()+'\n').encode('utf-8'))
+
+          html = replace_data(html, 'image/svg+xml', images/'peak.svg')
+          css = re.search(r'<style>(.*?)</style>', html, re.S)[1]
+          for name in ('song', 'pen', 'sans'):
+              css = replace_data(css, 'font/woff2', fonts/(name+'.woff2'))
+          css = replace_data(css, 'image/webp', images/'grain.webp')
+          css += '\n.prints:empty{aspect-ratio:1.25}\n'
+          write('style.css',css)
+          html = re.sub(r'<style>.*?</style>', '''<link rel="preload" as="image" href="images/dolomites.webp" fetchpriority="high">
+          <link rel="preload" as="font" type="font/woff2" href="fonts/song.woff2" crossorigin>
+          <link rel="preload" as="font" type="font/woff2" href="fonts/pen.woff2" crossorigin>
+          <link rel="stylesheet" href="style.css">''', html, flags=re.S)
+          html = html.replace('height="1440"  alt=', 'height="1440" src="images/dolomites.webp" alt=')
+          earth, trips, credits, app = re.findall(r'<script>\n(.*?)\n</script>', html, re.S)
+          data, credits = credits.split(';\nconst photos = ', 1)
+          photos = json.loads(data.removeprefix('window.embedded='))
+          covers = {'dolomites','skogafoss','fuji','lofoten','namib'}
+          assert photos.keys() == covers | {'valley','pagoda','river','reine','trail'}
+          for name, encoded in photos.items():
+              raw = base64.b64decode(encoded.split(',',1)[1], validate=True)
+              with Image.open(io.BytesIO(raw)) as photo:
+                  assert photo.format == 'WEBP'
+                  if name in covers:
+                      thumb = ImageOps.fit(photo,(224,224),method=Image.Resampling.LANCZOS)
+                      thumb.save(images/(name+'-thumb.webp'),quality=78,method=6)
+                  else:
+                      photo.thumbnail((1000,1100),Image.Resampling.LANCZOS)
+                      small = io.BytesIO()
+                      photo.save(small,format='WEBP',quality=80,method=6)
+                      if len(small.getvalue()) < len(raw):
+                          raw = small.getvalue()
+              (images/(name+'.webp')).write_bytes(raw)
+
+          write('credits.js','const photos = '+credits)
+          write('trips.js',trips)
+          write('earth.js',earth)
+          app = app.replace('window.embedded?.[id]||' + chr(96) + 'media/',chr(96)+'images/')
+          app = app.replace('src="' + '$' + '{img(id)}"', 'src="' + '$' + '{img(size===160?id+"-thumb":id)}" decoding="async"')
+          app = app.replace("pic(x.id)", "pic(x.id,'',160)")
+          app = app.replace(" const first=$('.landscape');if(!first.hasAttribute('src'))first.src=img(trips[0].id);\n",'')
+          app = app.replace('function select(i,init=false){',"""// Keep the current frame visible until the requested cover has decoded.
+          let frameRequest=0;
+          async function switchPhoto(t){
+           const request=++frameRequest;
+           const el=new Image();
+           el.alt=t.alt;
+           el.style.setProperty('--pos',t.focus+'%');
+           el.fetchPriority='high';
+           el.src=img(t.id);
+           try{
+            await el.decode();
+           }catch{
+            if(request!==frameRequest)return;
+            el.src=img(t.id+'-thumb');
+            try{await el.decode()}catch{notify('当前图片无法加载，请检查网络');return}
+           }
+           if(request!==frameRequest)return;
+           const previous=all('.landscape');
+           el.className='landscape enter';
+           el.width=el.naturalWidth;el.height=el.naturalHeight;
+           $('.scenery').append(el);
+           setTimeout(()=>previous.forEach(n=>n.remove()),rm.matches?0:1100);
+          }
+          function select(i,init=false){""")
+          start = app.index(' if(!init||i!==0){')
+          end = app.index(" $('#cover').dataset.place",start)
+          app = app[:start]+' if(!init||i!==0)switchPhoto(t);\n'+app[end:]
+          # Populate the prints only when approaching the journal.
+          app = app.replace("function setLetter(i){", """let journalVisible=false;
+          const observer=new IntersectionObserver(([entry])=>{
+           journalVisible=entry.isIntersecting;
+           if(journalVisible)renderPrints(trips[letter]);
+          },{rootMargin:'220px 0px'});
+          observer.observe($('#journal'));
+          function setLetter(i){""")
+          prints = next(line for line in app.splitlines() if " $('#prints').innerHTML=" in line)
+          app = app.replace(prints,' if(journalVisible)renderPrints(t);')
+          app = app.replace("function menu(show){", "function renderPrints(t){\n if($('#prints').dataset.place===t.id)return;\n $('#prints').dataset.place=t.id;\n"+prints+"\n}\nfunction menu(show){")
+          write('app.js',app)
+          assert 'images/' in app and 'size===160' in app
+          html = html[:html.index('<script>')] + ''.join('<script src="'+name+'.js"></script>\n' for name in ('earth','trips','credits','app')) + '</body>\n</html>'
+          html = re.sub(r'\n{2,}','\n',html)
+          assert 'src="images/dolomites.webp"' in html
+          write('index.html',html)
+          for path in images.glob('*.webp'):
+              with Image.open(path) as im: im.load()
+          print('Created',len(list(images.iterdir())),'image files. HTML bytes:',root.stat().st_size)
+          PY
+          for script in *.js; do node --check "$script"; done
+          test "$(find images -type f | wc -l)" = 17
+          test "$(wc -c < index.html)" -lt 7000
+          git switch -c web-images
+          git add index.html app.js credits.js earth.js trips.js style.css images fonts
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Move photos and fonts out of the HTML and load covers on demand'
+          git push origin HEAD:refs/heads/web-images
