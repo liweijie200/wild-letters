@@ -5,11 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#152f30">
 <title>山野来信 · Wild Letters</title>
+<meta name="description" content="收下五封来自山野的信，驾驶纸飞机，拼起远方的风景。在六款旅行小游戏里收集纪念章，写一张自己的明信片。">
+<meta property="og:title" content="山野来信 · Wild Letters">
+<meta property="og:description" content="五处风景、六款旅行小游戏和一本属于你的旅行护照。">
+<meta property="og:image" content="https://liweijie200.github.io/wild-letters/images/dolomites.webp">
+<meta property="og:type" content="website">
 <link rel="icon" href="images/peak.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="images/dolomites.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="fonts/song.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/pen.woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="field.css?v=2">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
@@ -27,17 +33,32 @@
  <symbol id="menu" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
  <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.4 7.6-2.6 6.2-6.2 2.6 2.6-6.2Z"/></symbol>
+ <symbol id="pad" viewBox="0 0 24 24"><path d="M9 6h6c4-1 5 1 6 5l1 6c.4 3.4-2.5 4-4.5 1.7L15 16H9l-2.5 2.7C4.6 21 1.6 20.4 2 17l1-6c1-4 2-6 6-5Z"/><path d="M6 11.3h4M8 9.3v4m7-1.4h.1m2.4-2h.1" stroke-width="2"/></symbol>
+ <symbol id="plane" viewBox="0 0 24 24"><path d="m2 10 20-7-6 18-5-6-4 4 1-6zM8 13 22 3 11 15"/></symbol>
+ <symbol id="spark" viewBox="0 0 24 24"><path d="M12 1q1 10 10 11-9 1-10 11Q11 13 2 12 11 11 12 1Z"/><path d="M19 1v5m-2.5-2.5h5"/></symbol>
+ <symbol id="passport" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><circle cx="12" cy="10" r="4.4"/><path d="M8 10h8m-7 8h6m-3-12q-3.4 4 0 8 3.4-4 0-8Z"/></symbol>
+ <symbol id="shuffle" viewBox="0 0 24 24"><path d="M2 6h3C11 6 12 18 18 18h4m-3-3 3 3-3 3M2 18h3q2 0 4-3m6-7q1-2 4-2h3m-3-3 3 3-3 3"/></symbol>
+ <symbol id="tick" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+ <symbol id="redo" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></symbol>
+ <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m-5-6c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7Z"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3" d="M8 5v14m8-14v14"/></symbol>
+ <symbol id="start" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="1" d="M6 3 21 12 6 21Z"/></symbol>
+ <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2M7 7l5-5 5 5M5 10H3v11h18V10h-2"/></symbol>
+ <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4.7 2.45Q12 12.5 12 14m0 3v.3"/></symbol>
+ <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .9-5.2 5 .9 7-5.7-3.3-6 3.3 1-7-5-5 7-.9Z"/></symbol>
 </defs>
 </svg>
 <a class="skip" href="#cover">跳到目的地封面</a>
 <header id="bar">
  <a class="brand" href="#cover" aria-label="山野来信首页"><svg class="logo" aria-hidden="true"><use href="#peak"/></svg><span>山野来信<small>WILD LETTERS</small></span></a>
  <nav id="nav" aria-label="主导航">
-  <a href="#cover" aria-current="location">探索</a><a href="#atlas">目的地</a><a href="#journal">旅行手记</a><button data-act="write">写明信片</button>
+  <a href="#cover" aria-current="location">探索</a><a href="#play">游乐室</a><a href="#atlas">目的地</a><a href="#journal">旅行手记</a><button data-act="write">写明信片</button>
+  <button class="nav-mobile" data-act="passport">旅行护照</button>
  </nav>
  <div class="utilities">
   <button class="ambience" id="sound" aria-pressed="false" aria-label="开启自然声" title="开启自然声"><span></span><span></span><span></span><span></span><span></span></button>
-  <button class="shelf" data-act="favorites" aria-label="我的收藏"><svg aria-hidden="true"><use href="#heart"/></svg><span>我的收藏</span><b hidden></b></button>
+  <button class="shelf" data-act="favorites" aria-label="我的收藏" title="我的收藏"><svg aria-hidden="true"><use href="#heart"/></svg><b hidden></b></button>
+  <button class="pass-link" data-act="passport" aria-label="旅行护照" title="旅行护照"><svg aria-hidden="true"><use href="#passport"/></svg><span>旅行护照</span></button>
   <button class="mobile" id="hamburger" aria-label="导航菜单" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true"><use href="#menu"/></svg></button>
  </div>
 </header>
@@ -48,6 +69,7 @@
    <div id="headlines" aria-live="polite" aria-atomic="true"></div>
    <div class="actions">
     <button class="pill gold" data-act="route">探索路线<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    <a href="#play" class="pill glass"><svg aria-hidden="true"><use href="#pad"/></svg>玩小游戏</a>
     <button class="round love" data-act="love" aria-label="收藏此路线"><svg aria-hidden="true"><use href="#heart"/></svg></button>
    </div>
   </div>
@@ -59,17 +81,33 @@
    </div>
    <div class="stamps" aria-label="切换目的地"></div>
   </div>
-  <a class="down" aria-label="向下浏览目的地" href="#atlas"><svg aria-hidden="true" viewBox="0 0 24 30"><path d="M12 2v24m-7-7 7 7 7-7"/></svg></a>
+  <a class="down" aria-label="向下前往游乐室" href="#play"><svg aria-hidden="true" viewBox="0 0 24 30"><path d="M12 2v24m-7-7 7 7 7-7"/></svg></a>
+ </section>
+ <section class="arcade texture" id="play" aria-labelledby="playHeading">
+  <div class="arcade-inner">
+   <div class="shelf-head"><div><h2 id="playHeading">山野游乐室<span class="script" lang="en">Play</span></h2>
+   <button class="progress-link" data-act="passport"><svg aria-hidden="true"><use href="#passport"/></svg><span id="passCount">查看旅行护照</span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
+   <button id="dailyTicket" class="daily" data-act="daily"></button></div>
+   <div id="games"></div>
+   <button class="daily-letter" data-act="scratch">
+    <span class="folded"><svg aria-hidden="true"><use href="#mail"/></svg></span>
+    <span><small>山野邮局　/　每日一封</small><strong>刮开今天的旅行卡</strong></span>
+    <span class="postal-line" aria-hidden="true"><svg><use href="#plane"/></svg></span>
+    <span class="postal-action">拆开看看<svg aria-hidden="true"><use href="#arrow"/></svg></span>
+   </button>
+  </div>
  </section>
  <section id="atlas" class="atlas texture" aria-labelledby="atlasHeading">
   <div class="atlas-inner">
    <div class="atlas-copy">
     <h2 id="atlasHeading">目的地<span class="script" lang="en">Atlas</span></h2>
     <div id="places"></div>
+    <button class="random-place" data-act="random"><svg aria-hidden="true"><use href="#shuffle"/></svg>随机去一站</button>
    </div>
    <div class="world">
     <canvas id="globe" width="1000" height="1000" aria-label="拖动旋转地球，或从目的地列表选择地点"></canvas>
     <div class="geo"><span id="coordinates"></span><button data-act="recenter" aria-label="将地球转回所选目的地" title="重新定位"><svg aria-hidden="true"><use href="#compass"/></svg></button></div>
+    <button class="local-time" data-act="go" id="localTime" aria-label="在封面查看当前目的地"></button>
    </div>
   </div>
  </section>
@@ -91,9 +129,9 @@
 <footer><a class="brand" href="#cover"><svg class="logo" aria-hidden="true"><use href="#peak"/></svg><span>山野来信<small>WILD LETTERS</small></span></a><button data-act="sources">影像与致谢</button><a href="#cover">回到顶部 ↑</a></footer>
 <dialog aria-labelledby="modalTitle" id="modal"><button class="exit round" aria-label="关闭" data-act="close" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button><div id="panel"></div></dialog>
 <div role="status" id="toast"></div>
-<script src="earth.js"></script>
 <script src="trips.js"></script>
 <script src="credits.js"></script>
-<script src="app.js"></script>
+<script src="field.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

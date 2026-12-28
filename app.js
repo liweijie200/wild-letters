@@ -85,6 +85,7 @@ function select(i,init=false){
  });
  all('.place').forEach((b,n)=>{b.classList.toggle('selected',i===n);b.firstElementChild.setAttribute('aria-pressed',i===n)});
  $('#coordinates').textContent=coord(t);
+ showClock();
  refreshLikes();setLetter(i);centerGlobe(init);retune();
 }
 let journalVisible=false;
@@ -110,7 +111,7 @@ function menu(show){
 let section='cover';
 function onScroll(){
  const y=window.scrollY,mid=y+innerHeight*.42;
- section=mid>=$('#journal').offsetTop?'journal':mid>=$('#atlas').offsetTop?'atlas':'cover';
+ section=mid>=$('#journal').offsetTop?'journal':mid>=$('#atlas').offsetTop?'atlas':mid>=$('#play').offsetTop?'play':'cover';
  $('#bar').classList.toggle('solid',y>60);
  all('#nav a').forEach(a=>{if(a.hash==='#'+section)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
 }
@@ -121,24 +122,25 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const act=b.dataset.act;
  const i=Number(b.dataset.index??(section==='journal'?letter:current));
+ if(fieldAction(act,i,b))return;
  switch(act){
  case 'prev':select(current-1);break;
  case 'next':select(current+1);break;
  case 'switch':if(i===current)openView('read',i);else select(i);break;
- case 'point':select(i);break;
+ case 'point':select(i);showGlobe();break;
  case 'recenter':centerGlobe();break;
  case 'prevLetter':setLetter(letter-1);break;
  case 'nextLetter':setLetter(letter+1);break;
  case 'love':like(i);break;
- case 'close':modal.close();break;
+ case 'close':closeView();break;
  case 'save':saveCard();break;
- case 'go':modal.close();select(i);$('#cover').scrollIntoView();break;
+ case 'go':if(modal.open)modal.close();select(i);$('#cover').scrollIntoView();break;
  case 'read':openView(act,Number(b.dataset.index??letter));break;
  default:openView(act,i)
  }
 });
 document.addEventListener('keydown',e=>{
- if(modal.open||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(modal.open||e.ctrlKey||e.altKey||e.metaKey||section==='play')return;
  if(e.key==='Escape')menu(false);
  const dir=({'ArrowLeft':-1,'ArrowRight':1})[e.key];if(!dir)return;
  e.preventDefault();if(section==='journal')setLetter(letter+dir);else select(current+dir);
@@ -154,11 +156,12 @@ const loveBtn=i=>`<button data-act="love" data-index="${i}" class="round love">$
 const drafts=trips.map(t=>{
  try{
   const draft=JSON.parse(localStorage.getItem(storeKey+':'+t.id));
-  if(typeof draft?.text==='string'&&typeof draft.sender==='string')return draft;
+  if(typeof draft?.text==='string'&&typeof draft.sender==='string')return {text:draft.text.slice(0,40),sender:draft.sender.slice(0,12),style:[0,1,2].includes(draft.style)?draft.style:0,photo:draft.photo===1?1:0};
  }catch{}
- return {text:t.wish,sender:'山野来信'};
+ return {text:t.wish,sender:'山野来信',style:0,photo:0};
 });
 function openView(view,i=current){
+ leaveGame();
  dialogView=view;dialogIndex=i;
  const t=trips[i],id=`data-index="${i}"`;
  const cover=`<div class="cover-photo">${pic(t.id,t.alt)}</div>`;
@@ -168,11 +171,13 @@ function openView(view,i=current){
   <div class="info"><span>行程<b>${t.days.length} 天</b></span><span>建议月份<b>${t.season}</b></span><span>旅行方式<b>${t.mode}</b></span></div>
   ${t.days.map(([title,p],n)=>`<section class="day"><small>第 ${n+1} 天</small><div><h3>${title}</h3><p>${p}</p></div></section>`).join('')}
   <p class="fine">这是一条灵感路线。出发前请核实当地天气、开放情况和交通班次。</p>
+  <div class="trip-extras"><button data-act="puzzle-here" ${id}>${icon('pad')}拼这张风景</button><button data-act="share-trip" ${id}>${icon('share')}分享此站</button></div>
   <div class="links"><button class="pill ink" data-act="read" ${id}>读旅行手记${icon('book')}</button><button data-act="write" ${id}>写明信片${icon('mail')}</button></div></div>`;
  }else if(view==='read'){
   doc=`<div class="doc letter-copy texture"><div class="letterhead"><span class="script">${t.pen}</span>${pic(t.photo,t.photoAlt,250)}</div>
   <small>寄自${t.country}，${t.name}</small><h2 id="modalTitle">${t.title}</h2>
   <p>${t.salutation}</p>${t.paragraphs.map(p=>`<p>${p}</p>`).join('')}<p>${t.wish}</p><div class="sign">山野来信</div>
+  <div class="letter-stamp">${visitButton(i)}</div>
   <div class="links"><button class="pill ink" data-act="write" ${id}>写明信片${icon('mail')}</button><button data-act="route" ${id}>探索路线${icon('arrow')}</button></div></div>`;
  }else if(view==='favorites'){
   doc=`<div class="doc"><h2 id="modalTitle">我的收藏</h2>${saved.size?trips.map((x,k)=>saved.has(x.id)?`<div class="place"><button class="point" data-act="route" data-index="${k}">${pic(x.id,'',160)}<span><strong>${x.name}</strong><small>${x.country}　/　${x.days.length} 天</small></span></button>${loveBtn(k)}</div>`:'').join(''):`<div class="empty">${icon('heart')}<p>看见喜欢的风景，点爱心就能把路线留在这里。</p><button class="pill ink" data-act="go" ${id}>去看风景${icon('arrow')}</button></div>`}</div>`;
@@ -183,6 +188,7 @@ function openView(view,i=current){
  }else if(view==='write'){
   doc=`<div class="doc composer"><h2 id="modalTitle">写明信片</h2><div class="edit"><canvas width="1600" height="1100" id="card" aria-label="明信片预览"></canvas>
   <div class="fields"><label>风景<select id="scene" name="scene">${trips.map((x,k)=>`<option value="${k}" ${k===i?'selected':''}>${x.name} · ${x.country}</option>`).join('')}</select></label>
+  <div class="post-choice"><div class="choices" aria-label="明信片风格"><button data-design="0">原色</button><button data-design="1">松林</button><button data-design="2">蓝调</button></div><button id="swapPic">${icon('shuffle')}换照片</button></div>
   <label>想说的话<textarea name="message" maxlength="40" id="words" rows="3" placeholder="写一句想寄出的话…" autocomplete="off"></textarea></label>
   <label>署名<input name="author" maxlength="12" id="author" autocomplete="off" placeholder="写下你的名字…"></label>
   <button class="pill ink" data-act="save" disabled>保存图片${icon('download')}</button><p class="fine" id="feedback" role="status">PNG 图片 · 仅保存在本机</p></div></div></div>`;
@@ -197,14 +203,24 @@ function openView(view,i=current){
 modal.addEventListener('click',e=>{
  if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}
 });
-modal.addEventListener('close',()=>{if(!modal.open){panel.innerHTML='';enterFrom?.focus?.({preventScroll:true})}});
+modal.addEventListener('close',()=>{if(!modal.open){leaveGame();panel.innerHTML='';enterFrom?.focus?.({preventScroll:true});clearPlayHash()}});
 // Orthographic projection. Cache unit vectors so that dragging only rotates them.
 const globe=$('#globe'),ctx=globe.getContext('2d'),deg=Math.PI/180;
 function vector(lon,lat){
  const r=Math.cos(lat*deg);return [r*Math.sin(lon*deg),Math.sin(lat*deg),r*Math.cos(lon*deg)];
 }
 const coast=[];
-for(let n=0;n<landPoints.length;n+=2)coast.push(vector(landPoints[n]/10,landPoints[n+1]/10));
+async function loadCoast(){
+ if(coast.length)return;
+ try{
+  await loadAsset('earth.js');
+  if(coast.length)return;
+  for(let n=0;n<landPoints.length;n+=2)coast.push(vector(landPoints[n]/10,landPoints[n+1]/10));
+  drawEarth();atlasObserver.disconnect();
+ }catch{if(section==='atlas')notify('海岸线加载失败，点定位按钮可重试')}
+}
+const atlasObserver=new IntersectionObserver(([entry])=>{if(entry.isIntersecting)loadCoast()},{rootMargin:'400px'});
+atlasObserver.observe($('#atlas'));
 let lon=0,lat=0,anim,grab,markers=[];
 function drawEarth(){
  const a=Math.sin(lon*deg),b=Math.cos(lon*deg),c=Math.sin(lat*deg),d=Math.cos(lat*deg),R=426;
@@ -258,6 +274,7 @@ function drawEarth(){
  });
 }
 function centerGlobe(instant=false){
+ if(section==='atlas'&&!coast.length)loadCoast();
  cancelAnimationFrame(anim);const [x,y]=trips[current].coords,fromX=lon,fromY=lat;
  const diff=((x-fromX)%360+540)%360-180;
  const start=performance.now();
@@ -334,17 +351,30 @@ function compose(i){
  words.value=draft.text;author.value=draft.sender;
  const scene=$('#scene');
  scene.onchange=()=>{dialogIndex=Number(scene.value);compose(dialogIndex)};
- const photo=new Image();photo.src=img(t.id);save.disabled=true;
- const active=()=>canvas.isConnected&&dialogIndex===i;
+ const photo=new Image();photo.src=img(draft.photo?t.photo:t.id);save.disabled=true;
+ const run=++postcardRun;
+ const active=()=>canvas.isConnected&&dialogIndex===i&&run===postcardRun;
+ const persist=()=>{
+  try{localStorage.setItem(storeKey+':'+t.id,JSON.stringify(draft));$('#feedback').textContent='草稿已保存在此浏览器中'}
+  catch{$('#feedback').textContent='草稿仅本次有效，记得保存图片'}
+ };
+ const design=()=>all('[data-design]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.design)===draft.style));
+ design();
+ all('[data-design]').forEach(b=>b.onclick=()=>{draft.style=Number(b.dataset.design);design();persist();paint()});
+ $('#swapPic').onclick=()=>{draft.photo=1-draft.photo;persist();compose(i)};
+ c.clearRect(0,0,1600,1100);
+ $('#feedback').textContent='正在准备照片…';
  function paint(){
   if(!active()||!photo.naturalWidth)return;
-  c.fillStyle='#fffcf2';c.fillRect(0,0,1600,1100);
+  const [paper,ink,stamp]=[['#fffcf2','#193b38','#a44f37'],['#103b35','#fff7e6','#f5cb83'],['#e6edf6','#2a446b','#28538e']][draft.style];
+  c.fillStyle=paper;c.fillRect(0,0,1600,1100);
   const scale=Math.max(1520/photo.width,745/photo.height);
   c.save();c.beginPath();c.rect(40,40,1520,745);c.clip();
-  c.drawImage(photo,800-photo.width*scale/2,412.5-photo.height*scale/2,photo.width*scale,photo.height*scale);
+  const shift=t.photo==='valley'&&draft.photo?0.71:0.5;
+  c.drawImage(photo,800-photo.width*scale/2,40+(745-photo.height*scale)*shift,photo.width*scale,photo.height*scale);
   const shade=c.createLinearGradient(0,460,0,795);shade.addColorStop(0,'#09181f00');shade.addColorStop(1,'#09181fc4');c.fillStyle=shade;c.fillRect(40,460,1520,330);
   c.translate(106,690);c.rotate(-.08);c.fillStyle='#ffe4a0';c.font='116px Pen';c.fillText(t.pen,0,0);c.restore();
-  c.fillStyle='#193b38';c.font='40px Song, serif';
+  c.fillStyle=ink;c.font='40px Song, serif';
   const rows=[''];
   for(const ch of draft.text.replace(/\s+/g,' ')){
    if(c.measureText(rows.at(-1)+ch).width>1110)rows.push('');
@@ -352,7 +382,7 @@ function compose(i){
   }
   rows.forEach((line,j)=>c.fillText(line,88,rows.length===1?926:896+j*61,1110));
   c.font='31px Song, serif';if(draft.sender.trim())c.fillText('— '+draft.sender,88,1036);
-  c.save();c.translate(1394,942);c.rotate(-.19);c.strokeStyle=c.fillStyle='#a44f37';c.lineWidth=3;c.textAlign='center';
+  c.save();c.translate(1394,942);c.rotate(-.19);c.strokeStyle=c.fillStyle=stamp;c.lineWidth=3;c.textAlign='center';
   for(const r of [111,103]){c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke()}
   c.font='bold 18px DM';c.fillText('WILD LETTERS',0,-58);c.font='bold 19px DM';c.fillText(t.stamp,0,68);
   c.beginPath();c.moveTo(-103,-33);c.lineTo(103,-33);c.moveTo(-103,34);c.lineTo(103,34);c.stroke();
@@ -360,13 +390,10 @@ function compose(i){
  }
  words.oninput=author.oninput=()=>{
   draft.text=words.value;draft.sender=author.value;paint();
-  try{
-   localStorage.setItem(storeKey+':'+t.id,JSON.stringify(draft));
-   $('#feedback').textContent='草稿已保存在此浏览器中';
-  }catch{$('#feedback').textContent='草稿仅本次有效，记得保存图片'}
+  persist();
  };
  Promise.all([photo.decode(),document.fonts.load('116px Pen'),document.fonts.load('40px Song')]).then(()=>{
-  if(active()){paint();save.disabled=false}
+  if(active()){paint();save.disabled=false;$('#feedback').textContent='PNG 图片 · 仅保存在本机'}
  }).catch(()=>{if(active())$('#feedback').textContent='图片加载失败，请重选风景'});
 }
 function saveCard(){
@@ -378,6 +405,7 @@ function saveCard(){
   link.download=`山野来信-${name}.png`;
   modal.append(link);link.click();link.remove();
   feedback.textContent='已生成图片，请查看浏览器下载';
- }catch{feedback.textContent='请从单文件版或本地网址打开，再保存图片。'}
+ }catch{feedback.textContent='请从正式网址或本地预览服务打开，再保存图片。'}
 }
-populate();select(0,true);onScroll();
+let postcardRun=0;
+populate();select(startingPlace(),true);onScroll();startField();
