@@ -1,0 +1,309 @@
+/* Shared ticket frame */
+.view-game [hidden]{display:none!important}
+#modal.view-game{background:#faf6eb}
+.view-game button:disabled{cursor:default;opacity:.47}
+.view-game button:active{transform:none}
+.view-game .poster:focus-visible,.view-game button:focus-visible{outline-offset:2px}
+.view-game .exit{margin-right:14px}
+.playbox{padding:0 30px;font-size:15px;--accent:#914122;--rule:#31564732}
+.game-head,.config-line,.metrics,.game-tools,.game-foot,.utility-row,.flight-help,.flight-stats>div,.echo-footer,.puzzle-toolbar>div,.end-buttons{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.game-head{min-height:84px;justify-content:flex-start;padding-right:46px;border-bottom:1px solid var(--rule);margin-bottom:14px}
+.game-head h2{font-size:26px;letter-spacing:.08em;margin:0}
+.game-head small{display:block;font:550 12px var(--sans);letter-spacing:.13em;margin-bottom:3px;color:#856134}
+.game-symbol{display:grid;place-items:center;flex:none;transform:rotate(-8deg);height:48px;width:48px;border-radius:50%;border:3px double currentColor;color:var(--accent)}
+.game-symbol svg{width:27px;height:27px}
+.game-tools{margin-left:auto;gap:8px;align-self:flex-start;margin-top:13px}
+.game-tools button,#hold{border:1px solid var(--rule);width:38px;height:38px;border-radius:50%}
+.game-tools svg,#hold svg,.utility-row svg,.echo-footer svg,.quiz-tools svg{width:18px;height:18px}
+.game-foot{padding:14px 0;margin-top:15px;border-top:1px dashed #9f8c68a3;font-size:13px;color:#415d51;font-weight:500}
+#target,#best,.level-select,.game-options,.utility-row>div,#health,#mailCount,.final-badge{display:flex;gap:7px;align-items:center}
+#target{color:#8b4e21}
+#target svg{height:17px;width:17px}
+#best,.numerals,.metrics{font-variant-numeric:tabular-nums;white-space:nowrap}
+.playing{max-width:710px;margin:auto}
+.game-flight .playing{max-width:none}
+.game-memory .playing,.game-echo .playing{max-width:620px}
+.config-line{min-height:40px;gap:6px;font-size:14px}
+.numerals{font-weight:550}
+.game-options{background:#e8e6d9;padding:3px;border-radius:8px;gap:1px}
+.game-options button{padding:0 15px;height:34px;border-radius:6px;min-width:47px;color:#344e44;font-weight:550}
+.game-options button[aria-pressed=true],.utility-row [aria-pressed=true],#chime[aria-pressed=true]{background:#16453f;color:#fff8e4}
+.playing select,.utility-row button,#chime,#clue{appearance:auto;min-height:38px;border:1px solid #1c45443b;padding:0 14px;gap:6px;background-color:transparent;color:var(--ink);border-radius:8px;cursor:pointer;font:500 14px var(--sans)}
+.level-select{white-space:nowrap}
+.playing select{width:auto;background-color:#fffdf682}
+.guide{font-size:14px;line-height:1.65;color:#4b655d;margin:10px 0 14px;text-wrap:pretty}
+.metrics{margin:0 auto 14px;font-size:14px;min-height:27px;gap:6px}
+.metrics b{font-size:18px;margin:0 4px}
+.utility-row,.flight-help,.echo-footer{margin-top:14px}
+.utility-row>span{font-size:14px;color:#7e451b}
+.view-game .pill{height:45px;min-height:45px;font-size:15px;padding:0 22px;gap:10px;letter-spacing:.05em;white-space:nowrap}
+.view-game .pill svg{width:19px;height:19px}
+@media(hover:hover){
+ .game-tools button:hover,.utility-row button:enabled:hover,.game-options button[aria-pressed=false]:hover,.quiz-tools button:first-child:hover,#hold:enabled:hover,#chime:hover{color:white;background:#326356}
+ .game-end .border:hover{background:#eee9d9}
+}
+/* Photographic postage stamps */
+.team-0{--owner:#1e6454}
+.team-1{--owner:#b3492e}
+.my-turn{color:var(--owner);font-weight:650}
+.my-turn:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:currentColor}
+.mem-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:min(535px,calc((100dvh - 355px) * 4 / var(--rows)));min-width:min(322px,100%);gap:clamp(7px,1.35vh,14px);margin:auto;padding:3px}
+.mem-card{aspect-ratio:1.04;perspective:580px;position:relative;display:block;border-radius:6px;user-select:none;filter:drop-shadow(1px 3px 3px #183c2b22)}
+.mem-inner{display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .38s cubic-bezier(.26,.75,.26,1)}
+.mem-back,.mem-face{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;mask:radial-gradient(4px at 50% 0,transparent 65%,black 76%) center top/12px 51% repeat-x,radial-gradient(4px at 50% 100%,transparent 65%,black 76%) center bottom/12px 51% repeat-x;background:#fffdf2}
+.mem-back{color:#fae9b5;gap:5%;isolation:isolate}
+.mem-back:before{position:absolute;inset:5px;background:linear-gradient(150deg,#256059,#154440);content:'';z-index:-1;outline:1px solid #ecd89888;outline-offset:-6px}
+.mem-back svg{height:42%;width:57%;stroke-width:1.5}
+.mem-back small{font:500 clamp(8px,1.1vh,11px)/1 DM;letter-spacing:.15em}
+.mem-face{transform:rotateY(180deg);padding:5px}
+.mem-face img{width:100%;height:100%;min-height:0;object-fit:cover}
+.face-up .mem-inner{transform:rotateY(180deg)}
+.mem-face i{display:none}
+.paired .mem-face i{position:absolute;display:grid;place-items:center;width:25%;aspect-ratio:1;right:5px;top:5px;background:var(--owner);color:white;border:1px solid white;border-radius:50%}
+.paired .mem-face svg{width:77%;height:77%;stroke-width:2.6}
+.paired .mem-face{background:var(--owner)}
+.paired{cursor:default}
+@media(hover:hover){.mem-card:not(.face-up):hover .mem-inner{transform:translateY(-3px) rotateY(11deg)}}
+/* Connect the stars */
+.night-sky{position:relative;margin:auto;width:min(100%,max(375px,calc((94dvh - 306px) / .65)));aspect-ratio:100/65;background:#112d48 url("images/night.svg") center / cover;isolation:isolate;border-radius:11px;touch-action:none;user-select:none;overflow:hidden}
+.night-sky .trails{position:absolute;width:100%;height:100%;stroke:#c0d7deba;stroke-width:.45;stroke-dasharray:1 1.6;overflow:visible}
+.trails line.lit{stroke:#ffda80;stroke-width:.63;stroke-dasharray:none;filter:drop-shadow(0 0 2px #ffb334bd)}
+.star-point{position:absolute;width:clamp(28px,6.5%,52px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;touch-action:none}
+.star-point span{border-radius:50%;height:31%;width:31%;background:#fffcf1;box-shadow:0 0 13px #fff9d989,0 0 0 5px #fff8be24;pointer-events:none}
+.star-point.lit span{background:#ffce71;box-shadow:0 0 18px 2px #ffbe44,0 0 0 5px #ffa4214a}
+.star-point.here:after,.star-point.hinted:after{content:'';position:absolute;inset:14%;border:2px solid #fffdde;border-radius:50%}
+.star-point.hinted:after{border:3px solid #ffaf25;animation:signal 1s infinite alternate;inset:3%}
+@keyframes signal{to{scale:.85;box-shadow:0 0 19px #ffd776}}
+.solved .star-point span{background:#fffbdc;box-shadow:0 0 26px 8px #ffbe44}
+.solved .trails{filter:drop-shadow(0 0 16px #ffdd65)}
+/* Photo puzzle */
+.jigsaw{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);width:min(100%,max(350px,calc((94dvh - 306px) * 1.5)));aspect-ratio:1.5;margin:auto;touch-action:none;user-select:none;border-radius:8px;isolation:isolate;overflow:hidden;background:#d9d7c6}
+.jigsaw button{display:block;position:relative;min-width:0;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.jigsaw img{position:absolute;display:block;max-width:none;width:calc(var(--n) * 100%);height:calc(var(--n) * 100%);object-position:var(--crop) center;pointer-events:none}
+.jigsaw .reference{inset:0;width:100%;height:100%;pointer-events:auto;z-index:4}
+.jigsaw button:after{content:'';position:absolute;inset:0;border:1px solid #fffbe8be;transition:border .2s}
+.jigsaw button:focus-visible{z-index:2;outline-offset:-6px}
+.jigsaw button[aria-pressed=true]:after,.jigsaw button.drop-on:after{border:4px solid #ffce73;background:#ffdf7036}
+.jigsaw button.held{z-index:3;pointer-events:none;cursor:grabbing;opacity:.9;box-shadow:0 4px 20px #0007;scale:.9}
+.jigsaw span{display:none;position:absolute;top:6px;left:6px;min-width:24px;height:24px;line-height:24px;font-size:13px;background:#182d38d9;color:white;border-radius:50%;border:1px solid #fff6}
+.jigsaw.numbered span{display:block}
+.jigsaw .fits span{background:#1c7259}
+.jigsaw.solved span{display:none}
+.jigsaw.solved button:after{border-color:transparent}
+.jigsaw.solved button{cursor:default}
+
+/* Photo detective */
+#peek{position:relative;isolation:isolate;height:clamp(193px,calc(100dvh - 415px),357px);overflow:hidden;background:#d6dece;border-radius:10px}
+#peek img{width:100%;height:100%;opacity:0;transform:scale(3);transform-origin:var(--focus) 50%;transition:transform .65s cubic-bezier(.25,.72,.27,1),opacity .28s}
+#peek.ready img{opacity:1}
+#peek.wider img{transform:scale(1.5)}
+#peek.revealed img{transform:none}
+#peek small{position:absolute;bottom:14px;left:16px;background:#142926cb;color:white;backdrop-filter:blur(5px);padding:6px 12px;font-size:13px;border-radius:5px;letter-spacing:.05em}
+.quiz-message{margin:14px 0;color:#334e41;font-size:15px;line-height:1.6;min-height:1.6em}
+#answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+#answers button{font:normal 19px var(--song);letter-spacing:.05em;border-radius:9px;min-height:54px;border:1px solid #bdab85;background:#fffbee}
+#answers .right{color:white;background:#1d6553;border-color:#1d6553;opacity:1}
+#answers .wrong{background:#f4d6bd;border-color:#ab4931;color:#8c301e;opacity:1;text-decoration:line-through}
+#answers .right:before{content:'✓';font-size:14px}
+.quiz-tools{display:flex;min-height:46px;margin-top:13px;justify-content:center;align-items:center}
+@media(hover:hover){#answers button:enabled:hover{background:#fae4b8;color:#7f4c21}}
+/* Follow the four peaks */
+.echo-board{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:min(100%,max(410px,calc((100dvh - 360px) * 1.62)));margin:auto;user-select:none}
+.echo-key{position:relative;border-radius:9px;overflow:hidden;aspect-ratio:1.65;background:linear-gradient(180deg,var(--sun),#fff1b8);isolation:isolate}
+.echo-view{position:absolute;inset:0;width:100%;height:100%;z-index:-1;stroke:none}
+.echo-key span,.echo-key b{position:absolute;color:#fff8e0}
+.echo-key span{top:8%;left:5%;border-radius:50%;background:#173534cc;display:grid;place-items:center;font-weight:600;width:13%;aspect-ratio:1;border:1px solid #fffbe37a;font-size:clamp(14px,2.5vh,21px)}
+.echo-key b{bottom:7%;font:normal clamp(16px,2.4vh,23px) var(--song);letter-spacing:.17em}
+.echo-key:after{content:'';position:absolute;inset:0;background:#0f26342b;border-radius:inherit;box-shadow:inset 0 0 0 1px #18261818;transition:background-color .09s}
+.echo-key.on:after,.echo-key.wrong:after{background:#fff2af42;box-shadow:inset 0 0 0 5px #fffbd2,inset 0 0 23px 14px #ffe195}
+.echo-key.on span{background:#fbd575;color:#172d31;scale:1.2}
+.echo-key.wrong:after{box-shadow:inset 0 0 0 5px #b73922;background:#f73b2466}
+.echo-key.on:before{content:'✦';color:white;font-size:53px;text-shadow:0 0 22px #fff293;position:absolute;top:25%;line-height:1}
+.echo-key[aria-disabled=true]{cursor:default}
+.echo-footer{min-height:56px}
+#echoStatus{font-size:15px;color:#2e493c;line-height:1.5}
+#sequence{display:flex;gap:6px;margin-top:8px}
+#sequence:empty{display:none}
+#sequence i{font:600 14px DM;border-radius:50%;border:1px solid #bbb99c;display:grid;place-items:center;width:23px;height:23px}
+#sequence .filled{background:#225648;color:white;border-color:transparent}
+@media(hover:hover){.echo-key:not([aria-disabled=true]):hover:after{background:transparent}}
+/* Mountain airmail */
+.flight-stats{margin-bottom:12px}
+#routeName{color:var(--ink);letter-spacing:.05em;font-size:16px;font-weight:550}
+#health{gap:4px;color:#918471}
+#health i{display:flex}
+#health svg{height:19px;width:19px}
+#health .full svg{fill:#bc5236;color:#bc5236}
+#mailCount{font-size:19px;font-variant-numeric:tabular-nums;min-width:53px}
+.flight-frame{position:relative;border-radius:12px;overflow:hidden;background:#7dbdb4}
+#air{display:block;width:100%;height:clamp(275px,calc(100dvh - 305px),435px);touch-action:none;user-select:none;outline:0}
+#air:focus-visible{outline:2px solid #ffdb96;outline-offset:-2px}
+#departure{position:absolute;left:50%;top:50%;translate:-50% -50%;width:max-content;max-width:85%;min-width:min(76%,278px);padding:27px 32px;color:white;text-align:center;border-radius:12px;background:#102e31e8;backdrop-filter:blur(4px);box-shadow:0 7px 24px #0001}
+#departure strong{display:block;font:normal 25px var(--song);letter-spacing:.09em;color:#ffedbe}
+#departure p{font-size:14px;line-height:1.8;margin:14px 0 20px}
+.flight-help .guide{margin:0}
+.flight-help .game-options{flex:none}
+/* Finish ticket */
+.game-end{text-align:center;color:#21443c;isolation:isolate}
+.end-banner{position:relative;isolation:isolate}
+.end-banner img{width:100%;height:clamp(133px,26vh,272px);object-position:center 48%}
+.end-banner span{position:absolute;top:18px;left:22px;background:#122c2ee0;color:#fff1c8;letter-spacing:.12em;font-size:14px;padding:8px 15px;border-radius:5px}
+.final-seal{position:relative;background:#fffbeb;color:#945639;display:inline-flex;align-items:center;gap:9px;margin-top:-23px;min-height:47px;border:3px double currentColor;border-radius:6px;padding:8px 18px;transform:rotate(-4deg);box-shadow:0 5px 9px #5533101a;letter-spacing:.12em;animation:seal .36s ease-out}
+.final-seal.won{color:#235d4d}
+@keyframes seal{from{scale:1.4;opacity:0}}
+.game-end h2{margin:24px 16px 12px;font-size:clamp(22px,4vw,34px);outline:none;letter-spacing:.065em}
+.game-end p{font-size:15px;line-height:1.7;color:#476354;margin:6px 18px 0}
+.game-end .final-score{font-size:22px;color:#9e4824}
+.final-score span{font-size:14px;color:#6d654b;border-left:1px solid #94825277;padding-left:15px;margin-left:15px;vertical-align:middle}
+.final-badge{justify-content:center;color:#925127;margin:13px 0;font-weight:550;font-size:15px}
+.final-badge svg{stroke-width:2}
+.end-buttons{border-top:1px dashed #9f8c68a3;display:flex;justify-content:center;flex-wrap:wrap;max-width:82%;padding:21px 0 0;margin:24px auto 0}
+.game-end .border{border:1px solid #244e4680}
+.back-room{min-height:45px;margin:7px auto 15px;font-size:14px;letter-spacing:.04em}
+.back-room svg{width:17px}
+.end-nav{display:flex;align-items:center;justify-content:center;gap:24px}
+.end-nav .back-room{margin-inline:0;gap:7px}
+@media(max-width:460px){.end-nav .back-room{gap:3px;font-size:12px}.end-nav{gap:17px}}
+
+
+@media(max-width:740px){
+ .playbox{padding:0 20px}
+ .game-head{min-height:74px;margin-bottom:12px}
+ .game-head h2{font-size:24px}
+ .game-symbol{width:43px;height:43px}
+ .game-end .end-buttons{max-width:93%}
+ .end-buttons .pill{padding:0 15px}
+ .flight-help{gap:10px}
+ .flight-help .guide{font-size:13px}
+ .night-sky{width:100%}
+}
+@media(max-width:550px){
+ #modal.view-game{width:96vw;max-height:96dvh;border-radius:15px}
+ .playbox{padding:0 14px}
+ .game-head{min-height:70px;gap:9px;margin-bottom:11px;padding-right:38px}
+ .view-game .exit{margin-right:10px}
+ .game-head h2{font-size:22px;letter-spacing:.06em}
+ .game-head small{font-size:11px;letter-spacing:.08em}
+ .game-symbol{width:38px;height:38px}
+ .game-symbol svg{width:21px;height:21px}
+ .game-tools{gap:4px;margin-top:10px}
+ .game-tools button,#hold{width:35px;height:35px}
+ .game-tools svg{width:17px;height:17px}
+ .config-line,.game-options button,#chime{font-size:13px}
+ .game-options button{padding:0 11px;min-width:40px}
+ .game-foot{font-size:12px;padding:14px 0;margin-top:14px;gap:5px}
+ #target{gap:5px}
+ #target svg{width:15px;height:15px}
+ .guide{font-size:13px;line-height:1.6;margin:10px 0 12px}
+ .utility-row>span,.quiz-message,#echoStatus{font-size:13px}
+ .metrics{font-size:13px;margin-bottom:10px}
+ .metrics b{font-size:16px}
+ .mem-board{gap:7px;padding:0}
+ .mem-back small{font-size:7px;letter-spacing:.035em}
+ .mem-back:before{inset:4px;outline-offset:-4px}
+ .mem-face{padding:4px}
+ .mem-card{aspect-ratio:.82}
+ .night-sky{aspect-ratio:1.12}
+ .night-sky .trails{overflow:visible}
+ .night-sky .star-point{width:35px}
+ .trails line{stroke-width:.6}
+ .utility-row{flex-wrap:wrap;gap:10px}
+ .utility-row button,#chime,.playing select{font-size:13px;padding:0 10px;min-height:38px}
+ .utility-row>div{gap:6px}
+ .game-stars .utility-row{justify-content:center}
+ .game-stars .utility-row>span{width:100%;min-height:22px;text-align:center}
+ .game-stars .utility-row button{min-width:74px}
+ .game-stars .utility-row>div{width:100%;justify-content:center}
+ .jigsaw{aspect-ratio:1.05}
+ .jigsaw span{top:4px;left:4px;min-width:20px;height:20px;line-height:19px;font-size:12px}
+ .puzzle-config{flex-wrap:wrap}
+ .puzzle-config .game-options button{font-size:12px;padding:0 6px;min-width:35px}
+ #puzzlePlace{padding:0 5px}
+ #peek{height:clamp(195px,34dvh,320px)}
+ #peek small{font-size:12px;bottom:9px;left:9px}
+ #answers{gap:7px}
+ #answers button{font-size:16px;letter-spacing:.025em;min-height:48px;gap:4px}
+ .quiz-tools{margin-top:13px}
+ .quiz-message{min-height:3.2em;margin:12px 0}
+ .echo-board{gap:9px}
+ .echo-key{aspect-ratio:1.15}
+ .echo-key span{width:20%;font-size:15px}
+ .echo-key b{font-size:16px}
+ .echo-key.on:before{font-size:41px}
+ .echo-footer{gap:8px;min-height:50px}
+ #sequence{gap:5px}
+ #sequence i{height:19px;width:19px;font-size:12px}
+ #routeName{font-size:14px}
+ .flight-stats>div{gap:9px}
+ #health{gap:2px}
+ #health svg{width:16px;height:16px}
+ #mailCount{min-width:43px;font-size:16px;gap:4px}
+ #mailCount svg{width:18px}
+ #air{height:clamp(270px,calc(100dvh - 345px),97vw)}
+ #departure{padding:18px 14px;min-width:min(78%,245px)}
+ #departure strong{font-size:21px}
+ #departure p{font-size:13px;margin:10px 0 14px}
+ .flight-help{flex-direction:column-reverse;gap:10px;align-items:stretch}
+ .flight-help .game-options{width:100%;justify-content:center}
+ .flight-help .game-options button{flex:1;height:38px}
+ .game-end .end-buttons{gap:8px;max-width:93%;margin-top:18px;padding-top:18px}
+ .game-end h2{margin:20px 14px 8px;line-height:1.45}
+ .view-game .pill{padding-inline:16px;gap:6px;font-size:14px;min-height:43px;height:43px;letter-spacing:.01em}
+ .game-end p{font-size:14px}
+ .game-end .final-score{font-size:21px}
+ .end-banner img{height:22dvh;min-height:135px}
+ .final-seal{font-size:14px;min-height:41px;margin-top:-20px}
+ .back-room{margin:1px 0 6px}
+}
+@media(max-width:382px){
+ .playbox{padding-inline:10px}
+ .game-options button{padding:0 8px}
+ .game-head{gap:7px}
+ .game-head h2{font-size:20px}
+ .game-head small{font-size:10px}
+ .game-symbol{height:33px;width:33px}
+ .game-options button,#chime,.playing select,.utility-row button,.metrics,.utility-row>span{font-size:12px}
+ .game-foot{font-size:11px}
+ .utility-row button{padding:0 8px}
+ .utility-row{gap:6px}
+ .utility-row svg{width:16px;height:16px}
+ .mem-back small{font-size:6px}
+ .mem-board{gap:5px}
+ .puzzle-config .game-options button{padding:0 4px;min-width:32px}
+ .puzzle-config #steps{font-size:12px}
+ #routeName{font-size:13px;letter-spacing:.01em}
+ .game-end .pill{font-size:13px;padding:0 11px}
+ #answers button{font-size:14px}
+}
+@media(max-height:700px){
+ .game-head{min-height:61px;margin-bottom:8px}
+ .game-foot{padding:10px 0;margin-top:10px}
+ .game-head h2{font-size:21px}
+ .guide{margin:8px 0}
+ .utility-row,.flight-help,.echo-footer{margin-top:9px}
+ .mem-card{aspect-ratio:1.04}
+ .game-head small{margin-bottom:1px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #modal.view-game{max-height:100dvh;width:100vw;border-radius:0}
+ .playbox{padding:0 14px}
+ .view-game .exit{top:5px;margin:5px 6px -48px 0;width:34px;height:34px}
+ .game-head{min-height:44px;margin-bottom:6px;gap:8px}
+ .game-head small{display:none}
+ .game-symbol{height:30px;width:30px}
+ .game-symbol svg{width:18px}
+ .game-head h2{font-size:18px}
+ .game-tools{margin-top:5px}
+ .game-tools button{width:34px;height:34px}
+ .config-line{min-height:34px}
+ .game-flight .config-line{margin:0 0 5px}
+ .flight-frame{max-width:calc((100dvh - 95px) * 2.2);margin:auto}
+ #air{height:calc(100dvh - 95px);min-height:180px}
+ #departure{padding:12px 23px}
+ #departure strong{font-size:19px}
+ #departure p{font-size:12px;margin:5px 0 8px}
+ .night-sky,.jigsaw{max-width:calc(100dvh * 1.04)}
+ .mem-board{gap:6px}
+ .echo-board{max-width:350px}
+ .game-foot{margin-top:7px}
+}
